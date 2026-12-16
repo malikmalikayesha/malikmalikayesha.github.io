@@ -4,12 +4,13 @@
 export const profile = {
   name: 'Ayesha Malik',
   handle: 'ayesha-malik',
-  prompt: 'ayesha@islamabad',
+  prompt: 'ayesha@remote',
+  where: 'works remotely · open to travel',
   headline: 'Full-stack & AI engineer',
   intro:
-    'I design, build and ship whole products, from the interface people click to the AI and APIs behind it. Right now at aim2balance.ai, where I redesigned and built most of the platform.',
+    'I design, build and ship whole products, from the interface people click to the AI, APIs and billing behind it. Right now I\'m co-founder and AI engineer at aim2balance.ai, an AI platform that gives back to nature.',
   description:
-    'Ayesha Malik is a full-stack and AI engineer in Islamabad. She designs, builds and ships whole products, from the interface to the AI and APIs behind it.',
+    'Ayesha Malik is a full-stack and AI engineer who works remotely. She designs, builds and ships whole products, from the interface to the AI, APIs and billing behind it.',
   photo: '/ayesha.jpg',
   email: 'malikmalikayesha@gmail.com',
   github: 'https://github.com/malikmalikayesha',
@@ -17,19 +18,22 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/malikmalikayesha/',
 };
 
+// Broad areas first, then the specific things inside each.
 export const skills = [
-  { dir: 'full-stack/', text: 'Web apps end to end with React, TypeScript, Node.js, Python and MongoDB' },
-  { dir: 'ai-systems/', text: 'LLM chat, RAG, multi-agent routing, voice input and read-aloud' },
-  { dir: 'product-ui/', text: 'Figma to code, design systems, dark mode and apps in 18 languages' },
-  { dir: 'apis-and-billing/', text: 'Developer APIs, usage tracking, Stripe wallets, top-ups and invoices' },
-  { dir: 'mcp-and-ai-tools/', text: 'MCP servers and AI tooling, published on PyPI and Glama' },
-  { dir: 'automation/', text: 'n8n, Python and Apps Script workflows across Google Workspace and Outlook' },
+  { dir: 'full-stack/', title: 'Full-stack product engineering', items: ['React', 'TypeScript', 'Node.js', 'Python', 'MongoDB', 'REST APIs'] },
+  { dir: 'ai-engineering/', title: 'AI engineering & LLM apps', items: ['LLM chat', 'RAG', 'multi-agent routing', 'model benchmarking', 'voice in & out'] },
+  { dir: 'product-design/', title: 'Product & UI/UX design', items: ['Figma to code', 'design systems', 'dark mode', 'multilingual UI'] },
+  { dir: 'platforms-and-payments/', title: 'APIs, platforms & payments', items: ['developer APIs', 'usage tracking', 'Stripe wallets', 'VAT invoices'] },
+  { dir: 'cloud-and-delivery/', title: 'Cloud, CI/CD & releases', items: ['Docker', 'GitHub Actions', 'Cloudflare Workers', 'staging to production'] },
+  { dir: 'open-source/', title: 'Open source & dev tooling', items: ['MCP servers', 'PyPI packages', 'upstream fixes'] },
+  { dir: 'automation/', title: 'Workflow automation', items: ['n8n', 'Apps Script', 'Google Workspace', 'Outlook'] },
+  { dir: 'product-ownership/', title: 'Product ownership', items: ['roadmaps', 'release scoping', 'QA', 'user feedback'] },
 ];
 
-// The first number on the strip is the live GitHub contribution total.
 export const stats = [
-  { value: '11', label: 'merged open source PRs', tone: 'orange' },
-  { value: '18', label: 'languages shipped in one app', tone: 'blue' },
+  { value: '12', label: 'merged open source PRs', tone: 'orange' },
+  { value: '4', label: 'open source orgs shipped into', tone: 'blue' },
+  { value: '2', label: 'MCP servers published', tone: 'green' },
 ];
 
 export type Job = {
@@ -40,7 +44,7 @@ export type Job = {
   current?: boolean;
   summary?: string;
   points?: string[];
-  caseStudy?: string; // slug of a file in src/content/case-studies
+  caseStudy?: string; // slug of a page in src/pages/case-studies
   compact?: boolean;
 };
 
@@ -48,20 +52,20 @@ export const experience: Job[] = [
   {
     company: 'aim2balance.ai',
     url: 'https://aim2balance.ai',
-    role: 'Co-initiator · AI Engineer & Product Owner',
+    role: 'Co-founder · AI Engineer & Product Owner',
     dates: 'Nov 2025 – now',
     current: true,
     summary:
-      'A responsible-AI platform incubated by Bergwaldprojekt, where every paid prompt funds ecosystem restoration. I took it from prototype to production launch, redesigned the whole app and built most of its product features.',
+      'An EU-hosted AI platform run by the forest non-profit Bergwaldprojekt, where every paid prompt funds ecosystem restoration. I work across the whole product: the interface, the AI features, the public API and the billing behind it.',
     points: [
-      'Took the platform from prototype to production launch',
-      'Led the full redesign of the app, from Figma to code',
+      'Took the platform from prototype to public launch with a small team',
       'Built AI features: artifacts, code interpreter, MCP connections, image generation and voice',
-      'Co-built the public API and its developer dashboards',
-      'Built billing and payments on Stripe',
-      'Supported the team on the A2B Orchestrator and model benchmarking',
-      'Shipped environmental-impact dashboards and the app in 18 languages',
-      'Product owner for the roadmap, and company spokesperson',
+      'Co-built the public API, its developer dashboards and logs',
+      'Built prepaid wallets, top-ups, VAT invoices and billing on Stripe',
+      'Led the full UI/UX redesign, from Figma tokens to code',
+      'Helped with the A2B Orchestrator and model benchmarking',
+      'Shipped environmental-impact dashboards and a multilingual app',
+      'Product owner for the roadmap and releases',
     ],
     caseStudy: 'aim2balance',
   },
@@ -88,6 +92,7 @@ export type Project = {
   badge?: string;
   badgeTone?: 'green';
   featured?: boolean;
+  image?: { src: string; alt: string };
   text: string;
   tags: string[];
   links: { label: string; href: string; internal?: boolean }[];
@@ -101,7 +106,8 @@ export const projects: Project[] = [
     badge: '● live',
     badgeTone: 'green',
     featured: true,
-    text: 'Responsible-AI chat platform and API. I redesigned the whole app and built its billing, API dashboards, voice, artifacts and more.',
+    image: { src: '/case-studies/a2b-home.png', alt: 'The aim2balance.ai chat home' },
+    text: 'EU-hosted AI chat platform and API that funds forest restoration. I built across it: API platform, Stripe billing, voice, artifacts, the redesign and more.',
     tags: ['React', 'TypeScript', 'Node.js', 'Stripe'],
     links: [
       { label: 'open the platform ↗', href: 'https://aim2balance.ai' },
@@ -113,6 +119,8 @@ export const projects: Project[] = [
     name: 'boaviztapi-mcp',
     kind: 'own project / python',
     badge: 'Glama A',
+    featured: true,
+    image: { src: '/case-studies/boaviztapi-claude-desktop.png', alt: 'Claude Desktop answering a carbon footprint question with boaviztapi-mcp' },
     text: 'MCP server that lets AI assistants estimate the carbon footprint of cloud instances, servers, GPUs and devices through BoaviztAPI.',
     tags: ['Python', 'MCP', 'PyPI'],
     links: [
@@ -157,11 +165,11 @@ const prs = (repo: string) =>
 
 export const openSource = {
   intro:
-    'Mostly tools that measure the energy and carbon of computing and AI, plus MCP tooling. Each line opens my pull requests there.',
+    'Mostly tools that measure the energy and carbon of computing and AI, plus MCP tooling. Building my own MCP server on BoaviztAPI turned up bugs, so I fixed them upstream. Each line opens my pull requests there.',
   merged: [
-    { name: 'Boavizta/boaviztapi', count: '4 PRs', what: 'API for the environmental footprint of servers, cloud and devices', url: prs('Boavizta/boaviztapi') },
+    { name: 'Boavizta/boaviztapi', count: '5 PRs', what: 'API for the environmental footprint of servers, cloud and devices', url: prs('Boavizta/boaviztapi') },
     { name: 'mlco2/ecologits', count: '3 PRs', what: 'Estimates the energy and carbon of LLM API calls', url: prs('mlco2/ecologits') },
-    { name: 'cmudco/dare-frontend', count: '2 PRs', what: 'DARE frontend', url: prs('cmudco/dare-frontend') },
+    { name: 'cmudco/dare-frontend', count: '2 PRs', what: 'DARE, a multi-model AI panel app', url: prs('cmudco/dare-frontend') },
     { name: 'punkpeye/mcp-proxy', count: '1 PR', what: 'MCP proxy tooling', url: prs('punkpeye/mcp-proxy') },
     { name: 'punkpeye/mcp-remote', count: '1 PR', what: 'Remote MCP connection tooling', url: prs('punkpeye/mcp-remote') },
   ],
@@ -176,7 +184,7 @@ export const community = [
 ];
 
 export const stack: { key: string; value: string | string[] }[] = [
-  { key: 'education', value: 'BS Computer Science, Air University, Islamabad' },
+  { key: 'education', value: 'BS Computer Science, Air University' },
   { key: 'languages', value: ['Python', 'TypeScript', 'JavaScript'] },
   { key: 'frontend', value: ['React', 'Figma'] },
   { key: 'backend', value: ['Node.js', 'MongoDB', 'Docker'] },

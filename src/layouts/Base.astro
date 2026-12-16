@@ -61,6 +61,37 @@ const ogImage = new URL(url('/og.png'), Astro.site);
     <a class="skip" href="#main">Skip to content</a>
     <slot />
     <script is:inline>
+  // Count numbers up and grow the bars when the section scrolls into view.
+  (function () {
+    var els = document.querySelectorAll('[data-reveal]');
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function count(n) {
+      var target = Number(n.dataset.count), start = null;
+      if (reduce || !target) return;
+      function step(t) {
+        if (!start) start = t;
+        var p = Math.min(1, (t - start) / 1100), e = 1 - Math.pow(1 - p, 3);
+        n.textContent = Math.round(target * e).toLocaleString('en-US');
+        if (p < 1) requestAnimationFrame(step);
+      }
+      n.textContent = '0';
+      requestAnimationFrame(step);
+    }
+    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+    document.documentElement.classList.add('js-reveal');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('in');
+        en.target.querySelectorAll('[data-count]').forEach(count);
+        io.unobserve(en.target);
+      });
+    }, { threshold: 0.25 });
+    els.forEach(function (e) { io.observe(e); });
+  })();
+
+    </script>
+    <script is:inline>
       // Links to other sites (including ones inside case study Markdown) open in a new tab.
       (function () {
         var links = document.querySelectorAll('a[href^="http"]');

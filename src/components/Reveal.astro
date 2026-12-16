@@ -1,0 +1,8 @@
+---
+// Wraps content that fades in, counts up ([data-count]) or animates when it scrolls into view.
+// The script that drives it lives in layouts/Base.astro.
+interface Props { tag?: string; class?: string; [key: string]: unknown }
+const { tag = 'div', class: cls, ...rest } = Astro.props;
+const Tag = tag as any;
+---
+<Tag class={cls} data-reveal {...rest}><slot /></Tag>

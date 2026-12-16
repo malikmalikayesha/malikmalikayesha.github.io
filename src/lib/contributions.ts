@@ -71,3 +71,17 @@ export function toWeeks(days: Day[]) {
   }
   return { cells, weeks, months };
 }
+
+// Simple facts from the calendar: days with any contribution, the longest run
+// of such days, and the weekday with the most activity (by GitHub's 0-4 levels).
+export function insights(days: Day[]) {
+  let active = 0, streak = 0, longest = 0;
+  const byWeekday = [0, 0, 0, 0, 0, 0, 0];
+  for (const d of days) {
+    if (d.level > 0) { active++; streak++; longest = Math.max(longest, streak); } else streak = 0;
+    byWeekday[new Date(d.date + 'T00:00:00Z').getUTCDay()] += d.level;
+  }
+  const names = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
+  const top = byWeekday.indexOf(Math.max(...byWeekday));
+  return { active, longest, busiestWeekday: names[top], days: days.length };
+}

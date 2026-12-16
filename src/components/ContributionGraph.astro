@@ -1,34 +1,111 @@
 ---
-import { getContributions, toWeeks } from '../lib/contributions';
+// The contributions section: the GitHub graph, centred, with "Unwrapped" style
+// insights under it (where the work went, month by month, open source orgs).
+import { getContributions, toWeeks, insights } from '../lib/contributions';
 import { profile } from '../data/site';
-import { ext } from '../lib/url';
+import { wrapped } from '../data/wrapped';
+import { ext, url } from '../lib/url';
 
 const data = await getContributions(profile.githubUser);
-const { cells, months } = toWeeks(data.days);
+const { cells, months, weeks } = toWeeks(data.days);
 const total = data.total.toLocaleString('en-US');
 const lastDate = data.days.at(-1)?.date ?? '';
+const facts = insights(data.days);
+const fmt = (n: number) => n.toLocaleString('en-US');
+const maxMonth = Math.max(...wrapped.months.map((m) => m.n));
+const peak = wrapped.months.find((m) => m.n === maxMonth)!;
+const pct = (n: number) => Math.round((n / wrapped.mergedPRs) * 1000) / 10;
+const dest = (h: string, internal?: boolean) => (internal ? url(h) : h);
 ---
-<section id="github" class="section" style="padding-top:72px;gap:18px" aria-labelledby="github-title">
-  <p class="eyebrow mono">// github.contributions</p>
-  <div class="head-row">
-    <h2 id="github-title" class="h2 mono" style="font-size:clamp(22px,3.2vw,28px)"><span data-total>{total}</span> contributions in the last year</h2>
-    <a class="lnk mono" href={profile.github} {...ext(profile.github)}>github.com/{profile.githubUser} ↗</a>
+<section id="github" class="section unwrapped" aria-labelledby="github-title">
+  <div class="uw-head">
+    <p class="eyebrow mono">// github.unwrapped</p>
+    <h2 id="github-title" class="h2 mono"><span data-total>{total}</span> contributions in the last year</h2>
+    <p class="lead">Where my pull requests went, since {wrapped.since}.</p>
   </div>
+
   <a class="graph mono" href={profile.github} {...ext(profile.github)} data-graph data-user={profile.githubUser} data-last={lastDate}
+     style={`--weeks:${weeks}`}
      aria-label={`GitHub contribution graph, ${total} contributions in the last year. Opens GitHub.`}>
     <div class="graph-scroll" data-scroll>
-      <div class="graph-months" aria-hidden="true" data-months>
-        {months.map((m) => <span style={`grid-column:${m.col + 1}/span 3`}>{m.name}</span>)}
-      </div>
-      <div class="graph-cells" aria-hidden="true" data-cells>
-        {cells.map((c) => (c ? <span data-l={c.level} title={c.date}></span> : <span class="e"></span>))}
+      <div class="graph-inner">
+        <div class="graph-months" aria-hidden="true" data-months>
+          {months.map((m) => <span style={`grid-column:${m.col + 1}/span 3`}>{m.name}</span>)}
+        </div>
+        <div class="graph-cells" aria-hidden="true" data-cells>
+          {cells.map((c) => (c ? <span data-l={c.level} title={c.date}></span> : <span class="e"></span>))}
+        </div>
       </div>
     </div>
     <div class="graph-foot">
-      <span>// synced from GitHub</span>
+      <span>github.com/{profile.githubUser} ↗</span>
       <span class="legend">Less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span>
     </div>
   </a>
+
+  <div class="uw-tiles mono" data-reveal>
+    <div><span class="num c-green" data-count={wrapped.mergedPRs}>{fmt(wrapped.mergedPRs)}</span><span class="lbl">pull requests merged</span></div>
+    <div><span class="num c-blue" data-count={wrapped.commits}>{fmt(wrapped.commits)}</span><span class="lbl">commits</span></div>
+    <div><span class="num c-purple" data-count={facts.active}>{facts.active}</span><span class="lbl">active days in the last year</span></div>
+    <div><span class="num c-orange" data-count={wrapped.openPRs}>{wrapped.openPRs}</span><span class="lbl">open source PRs in review</span></div>
+  </div>
+
+  <div class="uw-grid">
+    <div class="panel uw-panel" data-reveal>
+      <div class="panel-bar mono">where the {wrapped.mergedPRs} merged PRs went</div>
+      <div class="uw-body">
+        <div class="stack-bar" role="img" aria-label={wrapped.destinations.map((d) => `${d.name}: ${d.prs}`).join(', ')}>
+          {wrapped.destinations.map((d) => <span class={`bg-${d.tone}`} style={`--w:${pct(d.prs)}%`}></span>)}
+        </div>
+        <ul class="dest">
+          {wrapped.destinations.map((d) => (
+            <li>
+              <a href={dest(d.href, d.internal)} {...(d.internal ? {} : ext(d.href))}>
+                <i class={`dot bg-${d.tone}`} aria-hidden="true"></i>
+                <span class="nm">{d.name}<small>{d.detail}</small></span>
+                <span class="ct mono">{d.prs}<small>{pct(d.prs)}%</small></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel uw-panel" data-reveal>
+      <div class="panel-bar mono">merged PRs per month</div>
+      <div class="uw-body">
+        <div class="months-chart" role="img" aria-label={`Merged pull requests per month, peaking at ${peak.n} in ${peak.m} 20${peak.y}`}>
+          {wrapped.months.map((m) => (
+            <div class={`mbar${m.n === maxMonth ? ' peak' : ''}${m.partial ? ' partial' : ''}`} style={`--h:${(m.n / maxMonth) * 100}%`}>
+              <span class="v mono">{m.n}</span>
+              <span class="b"></span>
+              <span class="m mono">{m.m}<small>{m.y}</small></span>
+            </div>
+          ))}
+        </div>
+        <p class="uw-note">Busiest month: <strong>{peak.m} 20{peak.y}, {peak.n} merged</strong>. Busiest days: <strong>{facts.busiestWeekday}</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel uw-orgs mono" data-reveal>
+    <div class="panel-bar"><span class="c-green">$</span> open source orgs I've shipped into</div>
+    <div class="org-row">
+      {wrapped.orgs.map((o) => (
+        <a class="org" href={`https://github.com/${o.repo.split(',')[0].trim()}/pulls?q=is%3Apr+author%3Amalikmalikayesha+is%3Amerged`} {...ext('https://github.com')}>
+          <span class="o-n">{o.name}</span>
+          <span class="o-c c-orange">{o.prs} merged</span>
+          <span class="o-w">{o.what}</span>
+        </a>
+      ))}
+      <a class="org review" href="#oss">
+        <span class="o-n">+ {wrapped.openPRs} in review</span>
+        <span class="o-w">Nextcloud, Berget AI, DARE and more</span>
+      </a>
+    </div>
+  </div>
+
+  <p class="uw-foot mono">// pull requests and commits since {wrapped.since}, read from GitHub on {wrapped.asOf}. aim2balance.ai's repositories are private, so they show as one total.</p>
 </section>
 
 <script is:inline>
@@ -73,6 +150,7 @@ const lastDate = data.days.at(-1)?.date ?? '';
             }
           }
         }
+        el.style.setProperty('--weeks', String(cells.length / 7));
         el.querySelector('[data-cells]').innerHTML = html;
         el.querySelector('[data-months]').innerHTML = months;
         toEnd();

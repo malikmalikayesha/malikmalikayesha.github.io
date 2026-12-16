@@ -22,6 +22,7 @@ const plainLink = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/
           <p class="mono muted" style="margin:0;font-size:15px"><span class="c-green">{profile.prompt}</span>:<span class="c-blue">~</span>$ whoami</p>
           <p class="mono" style="margin:0;font-size:18px;font-weight:600">{profile.name}</p>
           <h1 class="mono">Full-stack <span class="c-purple">&amp;</span> AI engineer<span class="cursor" aria-hidden="true">_</span></h1>
+          <p class="where mono"><i class="live" aria-hidden="true"></i>{profile.where}</p>
           <p class="intro">{profile.intro}</p>
           <div class="actions mono">
             <a class="btn btn-primary" href="#projects">./see-my-work</a>
@@ -42,14 +43,17 @@ const plainLink = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/
           <p id="cando" style="margin:0"><span class="c-green">$</span> ls ~/what-i-can-do</p>
           <ul>
             {skills.map((s) => (
-              <li><span class="dir">{s.dir}</span><span class="txt">{s.text}</span></li>
+              <li>
+                <span class="dir">{s.dir}</span>
+                <span class="ttl">{s.title}</span>
+                <span class="chips">{s.items.map((i) => <span class="chip">{i}</span>)}</span>
+              </li>
             ))}
           </ul>
         </div>
       </section>
 
       <section class="stats mono" aria-label="Numbers">
-        <div><span class="num c-green" data-total>{total}</span><span class="lbl">contributions in the last year</span></div>
         {stats.map((s) => (
           <div><span class={`num c-${s.tone}`}>{s.value}</span><span class="lbl">{s.label}</span></div>
         ))}
@@ -104,6 +108,9 @@ const plainLink = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/
         <div class="grid">
           {projects.map((p) => (
             <article class={`card project${p.featured ? ' featured' : ''}`}>
+              {p.image && (
+                <div class="cover"><img src={url(p.image.src)} alt={p.image.alt} loading="lazy" /></div>
+              )}
               <div class="meta mono">
                 <span>{p.kind}</span>
                 {p.badge && <span class={p.badgeTone === 'green' ? 'c-green' : 'c-orange'}>{p.badge}</span>}

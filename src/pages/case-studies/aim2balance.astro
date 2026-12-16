@@ -1,0 +1,163 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Reveal from '../../components/Reveal.astro';
+import { profile } from '../../data/site';
+import { url, ext } from '../../lib/url';
+
+const site = 'https://aim2balance.ai';
+
+const principles = [
+  { big: '2.5%', tone: 'green', text: 'of every transaction goes to ecosystem restoration with Bergwaldprojekt.' },
+  { big: '100%', tone: 'blue', text: 'run by Bergwaldprojekt e.V., a non-profit with 35+ years of forest work. No investors.' },
+  { big: 'EU', tone: 'purple', text: 'servers and GDPR. Nothing people type is used to train models.' },
+  { big: '15+', tone: 'orange', text: 'open models through the API. Open source only, so no lock-in to one vendor.' },
+  { big: '80%', tone: 'green', text: 'less energy and water, the platform says, by sending most prompts to small, efficient models.' },
+];
+
+const flow = [
+  { k: '01', t: 'You ask', d: 'in the chat, or through the API' },
+  { k: '02', t: 'The orchestrator picks', d: 'the right open model for the prompt, and a stronger one for harder questions' },
+  { k: '03', t: 'You see the cost', d: 'each answer shows the energy it used and what it saved' },
+  { k: '04', t: 'Nature gets a share', d: '2.5% of what you pay goes to restoring ecosystems' },
+];
+
+const journey = [
+  { when: '2025', title: 'The idea', text: 'Bergwaldprojekt and a small expert team build the first version, with limited funds.' },
+  { when: 'Nov 2025', title: 'I join as co-founder', text: 'First up: assistants, memory and the core AI tools.', me: true },
+  { when: 'Dec 2025 – Jan 2026', title: 'The AI toolkit', text: 'Image generation, MCP connections, artifacts and a code interpreter. Docker deploys with automated image builds.' },
+  { when: 'Feb 2026', title: 'Voice and translation', text: 'Speech input, the app in 18 languages with automated translation, and a new wallet and top-up flow.' },
+  { when: 'Mar 2026', title: 'Launch', text: 'Pre-launch sprint: GDPR cookie consent, team accounts for organisations and a hardened wallet.' },
+  { when: 'Apr – May 2026', title: 'The redesign', text: 'A euro billing pipeline, then the full UI/UX redesign: design tokens from Figma, new sign-in and onboarding, sidebar, settings, assistants, dark mode, and usage and impact on every answer.' },
+  { when: 'Jun – Aug 2026', title: 'Waitlist and onboarding', text: 'A waitlist for the 10,000-user start phase, model picking, shareable impact cards, restoration analytics, magic-link sign-in and free prompts for new people.' },
+  { when: 'Sep 2026', title: 'Trials and invoices', text: 'Free trials for people and organisations, VAT invoices through Stripe, and the first API dashboard.' },
+  { when: 'Oct 2026', title: 'The API platform', text: 'Organisation API keys, usage dashboards and logs, spend alerts, and API usage in the wallet.' },
+  { when: 'Nov 2026', title: 'Impact in the API', text: 'Environmental impact in the API dashboard, faster read-aloud in German and English, and the cost of every request.' },
+  { when: 'Now', title: 'Live', text: 'On the web, iOS and Android, with an OpenAI-compatible API.', now: true },
+];
+
+const did = [
+  { label: 'ai_features/', text: 'Artifacts, code interpreter, MCP connections, image generation, voice input and read-aloud, assistants and memory.' },
+  { label: 'api_platform/', text: 'Co-built the public API with its developer and organisation dashboards, keys, logs, alerts and free trials.' },
+  { label: 'billing/', text: 'Prepaid wallets, top-ups and auto-recharge, and VAT invoices on Stripe.' },
+  { label: 'ui_ux/', text: 'Led the full redesign, from Figma tokens to code, with dark mode and a multilingual UI.' },
+  { label: 'orchestration/', text: 'Helped the team on the A2B Orchestrator and on model benchmarking.' },
+  { label: 'impact/', text: 'Environmental-impact dashboards, energy and CO2 per answer, restoration analytics and shareable impact cards.' },
+  { label: 'delivery/', text: 'Docker deploys, staging and production releases, and fixes from QA and user reports.' },
+  { label: 'product_owner/', text: 'Own the roadmap and release scoping, and speak for the company in public.' },
+];
+
+const numbers = [
+  { n: 255, l: 'pull requests merged', tone: 'green' },
+  { n: 2798, l: 'commits', tone: 'blue' },
+  { n: 13, l: 'months, and counting', tone: 'purple' },
+  { n: 3, l: 'surfaces: web, iOS, Android', tone: 'orange' },
+];
+---
+<Base title={`aim2balance.ai case study · ${profile.name}`} description="How aim2balance.ai, an EU-hosted AI platform run by Bergwaldprojekt, gives back to nature, and what Ayesha Malik built as co-founder." type="article">
+  <Header file="aim2balance.md" />
+  <main id="main">
+    <article class="wrap cs cs-wide">
+      <section class="cs-hero">
+        <p class="mono muted" style="margin:0;font-size:15px"><span class="c-green">$</span> cat case-studies/aim2balance.md</p>
+        <h1 class="mono">aim2balance.ai: <span class="c-green">AI that gives back</span> to nature</h1>
+        <p class="summary">An AI platform run by the forest non-profit Bergwaldprojekt, hosted in the EU and built on open models, where every paid prompt helps restore ecosystems. I joined as co-founder in Nov 2025 and have worked across the whole product since: the interface, the AI features, the public API and the billing behind it.</p>
+        <div class="actions mono" style="display:flex;flex-wrap:wrap;gap:10px">
+          <a class="btn btn-primary" href={site} {...ext(site)}>open aim2balance.ai ↗</a>
+          <span class="btn btn-static">code: private repository</span>
+        </div>
+      </section>
+
+      <dl class="facts mono">
+        <div><dt>role</dt><dd>Co-founder, AI Engineer &amp; Product Owner</dd></div>
+        <div><dt>since</dt><dd>Nov 2025</dd></div>
+        <div><dt>stack</dt><dd>React, TypeScript, Node.js, MongoDB, Stripe</dd></div>
+        <div><dt>status</dt><dd><span class="c-green">● live</span></dd></div>
+      </dl>
+
+      <section class="shots shots-lead" aria-label="Screenshots">
+        <figure class="panel">
+          <figcaption class="mono">home.png</figcaption>
+          <img src={url('/case-studies/a2b-home.png')} alt="The aim2balance.ai chat home, with a personal AI usage summary below the message box" loading="lazy" />
+        </figure>
+        <figure class="panel">
+          <figcaption class="mono">model-picker.png</figcaption>
+          <img src={url('/case-studies/a2b-model-picker.png')} alt="The aim2balance.ai model picker showing the A2B-core2 and A2B-boost2 models, all hosted in Europe" loading="lazy" />
+        </figure>
+      </section>
+
+      <section class="cs-block">
+        <p class="eyebrow mono">// behind the lens</p>
+        <h2 class="h2 mono">Why it exists</h2>
+        <p class="cs-lead">Most AI runs on a few big companies' servers, uses a lot of energy and water, and learns from what people type into it. Bergwaldprojekt, a German non-profit that has restored forests with volunteers for over 35 years, decided to build an AI platform that gives back.</p>
+        <Reveal class="principles mono">
+          {principles.map((p) => (
+            <div class="principle"><span class={`big c-${p.tone}`}>{p.big}</span><span class="txt">{p.text}</span></div>
+          ))}
+        </Reveal>
+      </section>
+
+      <section class="cs-block">
+        <p class="eyebrow mono">// what happens to a prompt</p>
+        <h2 class="h2 mono">Behind every answer</h2>
+        <Reveal class="flow panel">
+          <div class="panel-bar mono"><span class="c-green">●</span> live request</div>
+          <ol class="flow-steps">
+            {flow.map((f, i) => (
+              <li style={`--i:${i}`}>
+                <span class="k mono">{f.k}</span>
+                <span class="t mono">{f.t}</span>
+                <span class="d">{f.d}</span>
+              </li>
+            ))}
+          </ol>
+          <div class="flow-track" aria-hidden="true"><span class="pulse"></span></div>
+          <div class="flow-forest" aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <span style={`--d:${i}`}><svg viewBox="0 0 24 32"><path d="M12 1 3 14h5l-6 9h8v8h4v-8h8l-6-9h5z"/></svg></span>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      <section class="cs-block">
+        <p class="eyebrow mono">// git log --oneline --reverse</p>
+        <h2 class="h2 mono">The journey so far</h2>
+        <ol class="timeline">
+          {journey.map((j) => (
+            <Reveal tag="li" class={`tl${j.me ? ' me' : ''}${j.now ? ' now' : ''}`}>
+              <span class="when mono">{j.when}</span>
+              <span class="title mono">{j.title}</span>
+              <span class="text">{j.text}</span>
+            </Reveal>
+          ))}
+        </ol>
+      </section>
+
+
+      <Reveal class="uw-tiles mono">
+        {numbers.map((n) => (
+          <div><span class={`num c-${n.tone}`} data-count={n.n}>{n.n.toLocaleString('en-US')}</span><span class="lbl">{n.l}</span></div>
+        ))}
+      </Reveal>
+      <p class="uw-foot mono" style="margin-top:-36px">// my pull requests and commits in aim2balance.ai's private repositories, Nov 2025 to Dec 2026</p>
+
+      <section class="cs-block">
+        <p class="eyebrow mono">// ls ~/aim2balance/my-work</p>
+        <h2 class="h2 mono">What I did</h2>
+        <div class="cards">
+          {did.map((h, i) => (
+            <div class={`card mono${i < 3 ? ' lead-card' : ''}`} style="gap:8px;padding:20px"><span>{h.label}</span><span>{h.text}</span></div>
+          ))}
+        </div>
+      </section>
+
+
+      <nav class="cs-foot mono" aria-label="More">
+        <a class="btn btn-primary" href={site} {...ext(site)}>open aim2balance.ai ↗</a>
+        <a class="btn" href={url('/case-studies/boaviztapi-mcp/')}>next: boaviztapi-mcp →</a>
+        <a class="btn" href={url('/')}>← back home</a>
+      </nav>
+    </article>
+  </main>
+</Base>

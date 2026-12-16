@@ -1,0 +1,204 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Reveal from '../../components/Reveal.astro';
+import { profile } from '../../data/site';
+import { url, ext } from '../../lib/url';
+
+const repo = 'https://github.com/malikmalikayesha/boaviztapi-mcp';
+const pypi = 'https://pypi.org/project/boaviztapi-mcp/';
+const glama = 'https://glama.ai/mcp/servers/malikmalikayesha/boaviztapi-mcp';
+const boavizta = 'https://boavizta.org';
+const upstream = 'https://github.com/Boavizta/boaviztapi';
+const docs = 'https://doc.api.boavizta.org';
+const pr = (n: number) => `${upstream}/pull/${n}`;
+
+const checks = [
+  'reads "h100 sxm" as NVIDIA H100 SXM 80GB',
+  'checks the country and impact criteria',
+  'refuses names that could mean two things',
+  'caches lookups, max 4 requests at a time',
+];
+
+const terminal = [
+  { c: 'cmd', t: '$ claude mcp add boaviztapi -- uvx boaviztapi-mcp' },
+  { c: 'ask', t: '> What is the footprint of 4 H100 SXM GPUs running for a year in Germany?' },
+  { c: 'tool', t: '  ⏺ search_catalog(kind="gpu", query="h100 sxm")' },
+  { c: 'tool', t: '  ⏺ estimate_component(component="gpu", name="NVIDIA H100 SXM 80GB", units=4, usage_location="DEU")' },
+  { c: 'out', t: '4x NVIDIA H100 SXM 80GB, over 8760 h (1 year), in Germany (DEU)' },
+  { c: 'out', t: 'gwp, Total climate change (kgCO2eq):' },
+  { c: 'out', t: '  embedded: 766.8' },
+  { c: 'out', t: '  use: 7100 (range 1035 to 10350)' },
+  { c: 'out', t: '  total: 7867 (range 1802 to 11120)' },
+  { c: 'note', t: "Note: GPU 'h100 sxm' was read as NVIDIA H100 SXM 80GB." },
+  { c: 'note', t: 'Note: GPU only; the host server is not included.' },
+  { c: 'src', t: 'Source: BoaviztAPI 2.6.0 at https://api.boavizta.org' },
+];
+
+// One year of 4 H100 SXM GPUs in Germany, kgCO2eq, with BoaviztAPI's min-max ranges.
+const scale = 11120;
+const bars = [
+  { label: 'embedded', sub: 'manufacturing share', v: 766.8, lo: 766.8, hi: 766.8, tone: 'purple' },
+  { label: 'use', sub: 'electricity', v: 7100, lo: 1035, hi: 10350, tone: 'orange' },
+  { label: 'total', sub: '', v: 7867, lo: 1802, hi: 11120, tone: 'green' },
+];
+const pctOf = (n: number) => `${(n / scale) * 100}%`;
+
+const fixes = [
+  { what: 'Unknown impact criteria, and criteria=all, crashed with HTTP 500', fix: 'now a clear 422, and all expands to every criterion', n: 627 },
+  { what: 'A CPU or GPU name with no match came back as 200 and a plain string', fix: 'now a proper 404', n: 628 },
+  { what: 'An ambiguous GPU or CPU name was quietly swapped for one guess', fix: 'now a 422 that lists the candidates', n: 635 },
+  { what: 'The GPU endpoint crashed for some criteria', fix: 'stopped the 500s and returned the missing criteria', n: 621 },
+  { what: 'Third-party tools built on BoaviztAPI were hard to find', fix: 'boaviztapi-mcp is now listed among its SDKs', n: 622 },
+];
+
+const tools = [
+  { n: 'search_catalog', d: 'finds exact names before estimating' },
+  { n: 'describe_catalog_item', d: 'shows what an instance, GPU or CPU contains' },
+  { n: 'estimate_cloud_instance', d: 'footprint of one cloud VM' },
+  { n: 'estimate_server', d: 'an on-prem server, optionally with GPUs' },
+  { n: 'estimate_component', d: 'one GPU, CPU, RAM module, SSD or HDD' },
+  { n: 'estimate_device', d: 'laptops, phones, monitors and 10 more types' },
+  { n: 'compare_estimates', d: 'ranks 2 to 5 options over the same period' },
+  { n: 'list_impact_criteria', d: 'explains criteria codes and units' },
+];
+---
+<Base title={`boaviztapi-mcp case study · ${profile.name}`} description="An MCP server that lets AI assistants answer carbon-footprint questions about IT hardware with BoaviztAPI, and the upstream fixes it led to." type="article">
+  <Header file="boaviztapi-mcp.md" />
+  <main id="main">
+    <article class="wrap cs cs-wide">
+      <section class="cs-hero">
+        <p class="mono muted" style="margin:0;font-size:15px"><span class="c-green">$</span> cat case-studies/boaviztapi-mcp.md</p>
+        <h1 class="mono">boaviztapi-mcp: <span class="c-green">carbon answers</span> for IT hardware, in plain words</h1>
+        <p class="summary">An MCP server that lets AI assistants answer questions about the footprint of cloud instances, servers, GPUs and devices, using <a href={boavizta} {...ext(boavizta)}>Boavizta</a>'s open data. Building it turned up bugs in BoaviztAPI itself, so I fixed them upstream. The server is now listed among BoaviztAPI's SDKs.</p>
+        <div class="actions mono" style="display:flex;flex-wrap:wrap;gap:10px">
+          <a class="btn btn-primary" href={repo} {...ext(repo)}>github ↗</a>
+          <a class="btn" href={pypi} {...ext(pypi)}>pypi ↗</a>
+          <a class="btn" href={glama} {...ext(glama)}>glama ↗</a>
+          <a class="btn" href={upstream} {...ext(upstream)}>parent: Boavizta/boaviztapi ↗</a>
+        </div>
+      </section>
+
+      <dl class="facts mono">
+        <div><dt>published</dt><dd>PyPI</dd></div>
+        <div><dt>quality</dt><dd>Glama A</dd></div>
+        <div><dt>tools</dt><dd>8, all read-only</dd></div>
+        <div><dt>upstream</dt><dd>5 PRs merged into BoaviztAPI</dd></div>
+        <div><dt>license</dt><dd>Apache-2.0</dd></div>
+      </dl>
+
+      <section class="parent panel">
+        <div class="panel-bar mono">built on</div>
+        <div class="parent-body">
+          <div>
+            <p class="mono parent-name"><a href={boavizta} {...ext(boavizta)}>Boavizta ↗</a></p>
+            <p>A French non-profit that makes free, open-source tools, methods and data for measuring and reducing the environmental impact of digital tech. <strong>BoaviztAPI</strong> is its API for the footprint of servers, cloud, devices and components. Every number my server reports comes from it.</p>
+          </div>
+          <div class="parent-links mono">
+            <a class="lnk" href={upstream} {...ext(upstream)}>github.com/Boavizta/boaviztapi ↗</a>
+            <a class="lnk" href={docs} {...ext(docs)}>methodology docs ↗</a>
+            <a class="lnk" href={`${upstream}/pulls?q=is%3Apr+author%3Amalikmalikayesha+is%3Amerged`} {...ext(upstream)}>my merged PRs there ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="cs-block">
+        <p class="eyebrow mono">// how it works</p>
+        <h2 class="h2 mono">How a question becomes an estimate</h2>
+        <Reveal class="pipe panel">
+          <div class="pipe-row">
+            <div class="node" style="--i:0"><span class="tag mono">you</span><span class="nt">ask in plain words</span><span class="nd">"4 H100s for a year in Germany?"</span></div>
+            <div class="wire" style="--i:0" aria-hidden="true"><i></i></div>
+            <div class="node" style="--i:1"><span class="tag mono">ai assistant</span><span class="nt">Claude, Cursor or any MCP client</span><span class="nd">calls the right tool</span></div>
+            <div class="wire" style="--i:1" aria-hidden="true"><i></i></div>
+            <div class="node hero-node" style="--i:2">
+              <span class="tag mono c-green">boaviztapi-mcp</span>
+              <ul class="checks">
+                {checks.map((c, i) => <li style={`--c:${i}`}><span class="tick mono" aria-hidden="true">✓</span>{c}</li>)}
+              </ul>
+            </div>
+            <div class="wire" style="--i:2" aria-hidden="true"><i></i></div>
+            <div class="node" style="--i:3"><span class="tag mono">BoaviztAPI</span><span class="nt">Boavizta's open data and methods</span><span class="nd">over HTTPS</span></div>
+          </div>
+          <p class="pipe-back mono"><span class="c-green">←</span> back to you: impacts with units, ranges and caveats</p>
+        </Reveal>
+      </section>
+
+      <section class="cs-block">
+        <p class="eyebrow mono">// try it</p>
+        <h2 class="h2 mono">One command, then just ask</h2>
+        <Reveal class="term panel mono">
+          <div class="panel-bar"><span class="dots" aria-hidden="true"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></span>claude-code</div>
+          <pre class="term-body">{terminal.map((l, i) => <span class={`tl-${l.c}`} style={`--l:${i}`}>{l.t}{'\n'}</span>)}</pre>
+        </Reveal>
+      </section>
+
+      <section class="cs-block">
+        <p class="eyebrow mono">// the answer, drawn</p>
+        <h2 class="h2 mono">4 H100 GPUs, one year, in Germany</h2>
+        <Reveal class="panel chart">
+          <div class="panel-bar mono">kgCO2eq · bars show the estimate, lines show BoaviztAPI's range</div>
+          <div class="chart-body">
+            {bars.map((b, i) => (
+              <div class="crow" style={`--i:${i}`}>
+                <span class="cl mono">{b.label}<small>{b.sub}</small></span>
+                <span class="ctrack">
+                  <span class={`cbar bg-${b.tone}`} style={`--w:${pctOf(b.v)}`}></span>
+                  {b.hi > b.lo && <span class="crange" style={`left:${pctOf(b.lo)};width:calc(${pctOf(b.hi)} - ${pctOf(b.lo)})`}></span>}
+                </span>
+                <span class="cv mono">{b.v.toLocaleString('en-US')}</span>
+              </div>
+            ))}
+            <p class="chart-note">Most of the footprint is the electricity, and it depends on where the GPUs run. That is why the server always asks for a location, and keeps the range next to the number.</p>
+          </div>
+        </Reveal>
+        <figure class="panel shot-one">
+          <figcaption class="mono">claude-desktop.png · the same question, answered in Claude Desktop</figcaption>
+          <img src={url('/case-studies/boaviztapi-claude-desktop.png')} alt="Claude Desktop answering the H100 question after calling the server's search_catalog and estimate_component tools: 766.8 kgCO2eq embedded, 7,100 use and 7,867 in total, with ranges" loading="lazy" />
+        </figure>
+      </section>
+
+      <section class="cs-block">
+        <p class="eyebrow mono">// the depth of it</p>
+        <h2 class="h2 mono">Building it made BoaviztAPI better</h2>
+        <p class="cs-lead">I tested the server against the live API and kept a test for every odd behaviour. Where the problem was upstream, I fixed it there too.</p>
+        <Reveal class="fixes panel mono">
+          {fixes.map((f, i) => (
+            <a class="fix" href={pr(f.n)} {...ext(pr(f.n))} style={`--i:${i}`}>
+              <span class="fx-st c-green">[merged #{f.n}]</span>
+              <span class="fx-what">{f.what}</span>
+              <span class="fx-fix"><span class="c-green">→</span> {f.fix}</span>
+            </a>
+          ))}
+          <div class="fix static">
+            <span class="fx-st c-blue">[in server]</span>
+            <span class="fx-what">Unknown locations and devices without a type gave generic or zero results</span>
+            <span class="fx-fix"><span class="c-blue">→</span> checked against the API's own lists before every call</span>
+          </div>
+        </Reveal>
+      </section>
+
+      <section class="cs-block">
+        <p class="eyebrow mono">// tools</p>
+        <h2 class="h2 mono">8 read-only tools</h2>
+        <div class="tools mono">
+          {tools.map((t) => <div class="tool"><span class="c-blue">{t.n}</span><span>{t.d}</span></div>)}
+        </div>
+        <p class="cs-lead">It follows the current MCP specification (2026-07-28) and still accepts older clients. No telemetry, nothing written to disk.</p>
+      </section>
+
+      <section class="cs-block">
+        <p class="eyebrow mono">// the thread through my work</p>
+        <h2 class="h2 mono">Measuring the cost of computing</h2>
+        <p class="cs-lead">This sits next to my other open source work on measurement. At <a href={url('/case-studies/aim2balance/')}>aim2balance.ai</a> the platform estimates the impact of each answer with EcoLogits, where I have 3 merged PRs, including the <code>track_impacts()</code> context manager. BoaviztAPI covers the hardware underneath.</p>
+      </section>
+
+      <nav class="cs-foot mono" aria-label="More">
+        <a class="btn btn-primary" href={repo} {...ext(repo)}>github ↗</a>
+        <a class="btn" href={upstream} {...ext(upstream)}>Boavizta/boaviztapi ↗</a>
+        <a class="btn" href={url('/case-studies/aim2balance/')}>← prev: aim2balance</a>
+        <a class="btn" href={url('/')}>← back home</a>
+      </nav>
+    </article>
+  </main>
+</Base>
