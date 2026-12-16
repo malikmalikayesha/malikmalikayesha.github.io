@@ -169,10 +169,10 @@ export const openSource = {
 };
 
 export const community = [
-  { org: 'Google Developer Student Clubs, Air University', text: "AI/ML Lead on the core team. Ran DevFest AI '23 and Femini events and managed the volunteers.", tone: 'purple' },
+  { org: 'aim2balance.ai', text: 'Company spokesperson for responsible, sustainable AI.', tone: 'green' },
   { org: 'AI Community of Pakistan', text: 'Ambassador for the Inter Universities Programming Challenge 2023, and Master of Ceremonies at its March 2024 meetup.', tone: 'blue' },
   { org: 'Air University Data & AI Society', text: 'Hosted the E-Rozgar center inauguration with the Ministry of IT & Telecom, Feb 2024.', tone: 'orange' },
-  { org: 'aim2balance.ai', text: 'Company spokesperson for responsible, sustainable AI.', tone: 'green' },
+  { org: 'Google Developer Student Clubs, Air University', text: "AI/ML Lead on the core team. Ran DevFest AI '23 and Femini events and managed the volunteers.", tone: 'purple' },
 ];
 
 export const stack: { key: string; value: string | string[] }[] = [

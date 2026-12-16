@@ -61,6 +61,19 @@ const ogImage = new URL(url('/og.png'), Astro.site);
     <a class="skip" href="#main">Skip to content</a>
     <slot />
     <script is:inline>
+      // Links to other sites (including ones inside case study Markdown) open in a new tab.
+      (function () {
+        var links = document.querySelectorAll('a[href^="http"]');
+        for (var i = 0; i < links.length; i++) {
+          var a = links[i];
+          if (a.host && a.host !== location.host) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+        }
+      })();
+    </script>
+    <script is:inline>
       (function () {
         var root = document.documentElement;
         var btn = document.getElementById('theme-toggle');

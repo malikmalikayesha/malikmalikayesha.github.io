@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import ContributionGraph from '../components/ContributionGraph.astro';
 import { profile, skills, stats, experience, projects, openSource, community, stack } from '../data/site';
 import { getContributions } from '../lib/contributions';
-import { url } from '../lib/url';
+import { url, ext } from '../lib/url';
 
 const contributions = await getContributions(profile.githubUser);
 const total = contributions.total.toLocaleString('en-US');
@@ -25,8 +25,8 @@ const plainLink = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/
           <p class="intro">{profile.intro}</p>
           <div class="actions mono">
             <a class="btn btn-primary" href="#projects">./see-my-work</a>
-            <a class="btn" href={profile.github}><Icon name="github" />GitHub</a>
-            <a class="btn" href={profile.linkedin}><Icon name="linkedin" />LinkedIn</a>
+            <a class="btn" href={profile.github} {...ext(profile.github)}><Icon name="github" />GitHub</a>
+            <a class="btn" href={profile.linkedin} {...ext(profile.linkedin)}><Icon name="linkedin" />LinkedIn</a>
             <a class="btn" href={`mailto:${profile.email}`}><Icon name="mail" />Email</a>
           </div>
         </div>
@@ -66,7 +66,7 @@ const plainLink = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/
           <article class={`card job${job.compact ? ' compact' : ''}`}>
             <div class="job-head">
               <h3 class="mono">
-                {job.url ? <a href={job.url}>{job.company}</a> : job.company}{' '}
+                {job.url ? <a href={job.url} {...ext(job.url)}>{job.company}</a> : job.company}{' '}
                 <span class="role">{job.role}</span>
               </h3>
               <span class={`dates mono${job.current ? ' now' : ''}`}>{job.dates}</span>
@@ -85,7 +85,7 @@ const plainLink = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/
             {job.caseStudy && (
               <div class="job-foot mono">
                 <a class="lnk" href={caseStudyHref(job.caseStudy)}>case study →</a>
-                {job.url && <a class="lnk" href={job.url}>visit {plainLink(job.url)} ↗</a>}
+                {job.url && <a class="lnk" href={job.url} {...ext(job.url)}>visit {plainLink(job.url)} ↗</a>}
               </div>
             )}
           </article>
@@ -99,7 +99,7 @@ const plainLink = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/
             <p class="eyebrow mono">// projects/</p>
             <h2 class="h2 mono">Things I built</h2>
           </div>
-          <a class="lnk mono" href={`${profile.github}?tab=repositories`}>all repositories ↗</a>
+          <a class="lnk mono" href={`${profile.github}?tab=repositories`} {...ext(profile.github)}>all repositories ↗</a>
         </div>
         <div class="grid">
           {projects.map((p) => (
@@ -112,7 +112,7 @@ const plainLink = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/
               <p>{p.text}</p>
               <div class="chips mono">{p.tags.map((t) => <span class="chip">{t}</span>)}</div>
               <div class="links mono">
-                {p.links.map((l) => <a class="lnk" href={href(l.href, l.internal)}>{l.label}</a>)}
+                {p.links.map((l) => <a class="lnk" href={href(l.href, l.internal)} {...(l.internal ? {} : ext(l.href))}>{l.label}</a>)}
                 {p.note && <span class="note">{p.note}</span>}
               </div>
             </article>
@@ -129,7 +129,7 @@ const plainLink = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/
         <div class="panel mono">
           <div class="panel-bar"><span class="c-green">$</span> git log --author={profile.githubUser} --merged</div>
           {openSource.merged.map((r) => (
-            <a class="log-row" href={r.url}>
+            <a class="log-row" href={r.url} {...ext(r.url)}>
               <span class="st c-green">[merged]</span>
               <span class="nm">{r.name}</span>
               <span class="ct">{r.count}</span>
@@ -178,8 +178,8 @@ const plainLink = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/
           <h2>Want to build something together? Say hi.</h2>
           <dl>
             <dt>email</dt><dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
-            <dt>github</dt><dd><a href={profile.github}>{plainLink(profile.github)}</a></dd>
-            <dt>linkedin</dt><dd><a href={profile.linkedin}>{plainLink(profile.linkedin)}</a></dd>
+            <dt>github</dt><dd><a href={profile.github} {...ext(profile.github)}>{plainLink(profile.github)}</a></dd>
+            <dt>linkedin</dt><dd><a href={profile.linkedin} {...ext(profile.linkedin)}>{plainLink(profile.linkedin)}</a></dd>
           </dl>
           <p style="margin:6px 0 0" class="muted">exit 0<span class="cursor" aria-hidden="true">_</span></p>
         </div>

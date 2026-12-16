@@ -1,6 +1,7 @@
 ---
 import { getContributions, toWeeks } from '../lib/contributions';
 import { profile } from '../data/site';
+import { ext } from '../lib/url';
 
 const data = await getContributions(profile.githubUser);
 const { cells, months } = toWeeks(data.days);
@@ -11,9 +12,9 @@ const lastDate = data.days.at(-1)?.date ?? '';
   <p class="eyebrow mono">// github.contributions</p>
   <div class="head-row">
     <h2 id="github-title" class="h2 mono" style="font-size:clamp(22px,3.2vw,28px)"><span data-total>{total}</span> contributions in the last year</h2>
-    <a class="lnk mono" href={profile.github}>github.com/{profile.githubUser} ↗</a>
+    <a class="lnk mono" href={profile.github} {...ext(profile.github)}>github.com/{profile.githubUser} ↗</a>
   </div>
-  <a class="graph mono" href={profile.github} data-graph data-user={profile.githubUser} data-last={lastDate}
+  <a class="graph mono" href={profile.github} {...ext(profile.github)} data-graph data-user={profile.githubUser} data-last={lastDate}
      aria-label={`GitHub contribution graph, ${total} contributions in the last year. Opens GitHub.`}>
     <div class="graph-scroll" data-scroll>
       <div class="graph-months" aria-hidden="true" data-months>

@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import { profile } from '../../data/site';
-import { url } from '../../lib/url';
+import { url, ext } from '../../lib/url';
 
 export async function getStaticPaths() {
   const all = await getCollection('caseStudies');
@@ -29,7 +29,7 @@ const primary = d.links.filter((l) => l.primary);
         <p class="summary">{d.summary}</p>
         {(primary.length > 0 || d.note) && (
           <div class="actions mono" style="display:flex;flex-wrap:wrap;gap:10px">
-            {primary.map((l) => <a class="btn btn-primary" href={l.href}>{l.label}</a>)}
+            {primary.map((l) => <a class="btn btn-primary" href={l.href} {...ext(l.href)}>{l.label}</a>)}
             {d.note && <span class="btn btn-static">{d.note}</span>}
           </div>
         )}
@@ -68,7 +68,7 @@ const primary = d.links.filter((l) => l.primary);
       </section>
 
       <nav class="cs-foot mono" aria-label="More">
-        {d.links.map((l) => <a class={`btn${l.primary ? ' btn-primary' : ''}`} href={l.href}>{l.label}</a>)}
+        {d.links.map((l) => <a class={`btn${l.primary ? ' btn-primary' : ''}`} href={l.href} {...ext(l.href)}>{l.label}</a>)}
         {nextEntry && <a class="btn" href={url(`/case-studies/${nextEntry.id}/`)}>next: {nextEntry.id} →</a>}
         <a class="btn" href={url('/')}>← back home</a>
       </nav>
