@@ -1,0 +1,77 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import { profile } from '../../data/site';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const all = await getCollection('caseStudies');
+  return all.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, nextEntry: all.find((e) => e.id === entry.data.next) },
+  }));
+}
+
+const { entry, nextEntry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const file = `${entry.id}.md`;
+const primary = d.links.filter((l) => l.primary);
+---
+<Base title={`${d.title} · ${profile.name}`} description={d.summary} type="article">
+  <Header file={file} />
+  <main id="main">
+    <article class="wrap narrow cs">
+      <section class="cs-hero">
+        <p class="mono muted" style="margin:0;font-size:15px"><span class="c-green">$</span> cat case-studies/{file}</p>
+        <h1 class="mono">{d.title}</h1>
+        <p class="summary">{d.summary}</p>
+        {(primary.length > 0 || d.note) && (
+          <div class="actions mono" style="display:flex;flex-wrap:wrap;gap:10px">
+            {primary.map((l) => <a class="btn btn-primary" href={l.href}>{l.label}</a>)}
+            {d.note && <span class="btn btn-static">{d.note}</span>}
+          </div>
+        )}
+      </section>
+
+      {d.meta.length > 0 && (
+        <dl class="facts mono">
+          {d.meta.map((m) => <div><dt>{m.label}</dt><dd>{m.value}</dd></div>)}
+        </dl>
+      )}
+
+      {d.screenshots.length > 0 && (
+        <section class="shots" aria-label="Screenshots">
+          {d.screenshots.map((s) => (
+            <figure class="panel">
+              <figcaption class="mono">{s.caption}</figcaption>
+              <img src={url(s.src)} alt={s.alt} loading="lazy" />
+            </figure>
+          ))}
+        </section>
+      )}
+
+      {d.highlights.length > 0 && (
+        <section class="prose">
+          <h2>{d.highlightsTitle}</h2>
+          <div class="cards">
+            {d.highlights.map((h) => (
+              <div class="card mono" style="gap:8px;padding:20px"><span>{h.label}</span><span>{h.text}</span></div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section class="prose">
+        <Content />
+      </section>
+
+      <nav class="cs-foot mono" aria-label="More">
+        {d.links.map((l) => <a class={`btn${l.primary ? ' btn-primary' : ''}`} href={l.href}>{l.label}</a>)}
+        {nextEntry && <a class="btn" href={url(`/case-studies/${nextEntry.id}/`)}>next: {nextEntry.id} →</a>}
+        <a class="btn" href={url('/')}>← back home</a>
+      </nav>
+    </article>
+  </main>
+</Base>

@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import { profile } from '../data/site';
+import { url } from '../lib/url';
+---
+<Base title={`Not found · ${profile.name}`} description="This page doesn't exist.">
+  <Header file="404.md" />
+  <main id="main">
+    <div class="wrap narrow cs">
+      <section class="cs-hero">
+        <p class="mono muted" style="margin:0"><span class="c-green">$</span> cat {Astro.url.pathname}</p>
+        <h1 class="mono">No such file or directory<span class="cursor" aria-hidden="true">_</span></h1>
+        <p class="summary">This page doesn't exist. It may have moved.</p>
+        <div class="mono"><a class="btn btn-primary" href={url('/')}>cd ~</a></div>
+      </section>
+    </div>
+  </main>
+</Base>

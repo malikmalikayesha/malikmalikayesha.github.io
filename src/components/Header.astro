@@ -1,0 +1,51 @@
+---
+import { profile } from '../data/site';
+import { url } from '../lib/url';
+
+interface Props {
+  // Home shows the section tabs; a case study shows "cd .." and its own file tab.
+  file?: string;
+}
+const { file } = Astro.props;
+const home = url('/');
+const tabs = [
+  { href: '#top', ext: 'md', tone: 'c-blue', label: 'README.md' },
+  { href: '#experience', ext: 'ts', tone: 'c-blue', label: 'experience.ts' },
+  { href: '#projects', ext: '/', tone: 'c-orange', label: 'projects' },
+  { href: '#oss', ext: 'log', tone: 'c-purple', label: 'open-source.log' },
+  { href: '#community', ext: 'md', tone: 'c-blue', label: 'community.md' },
+  { href: '#contact', ext: 'sh', tone: 'c-green', label: 'contact.sh' },
+];
+---
+<header class="topbar mono">
+  <div class="topbar-inner">
+    <a class="brand" href={file ? home : '#top'}>
+      <span class="dots" aria-hidden="true"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></span>
+      ~/{profile.handle}
+    </a>
+    {file ? (
+      <nav class="tabs" aria-label="Page">
+        <a class="tab" href={home}>← cd ..</a>
+        <span class="tab" aria-current="page"><span class="c-blue">md</span>{file}</span>
+      </nav>
+    ) : (
+      <nav class="tabs" aria-label="Sections" data-spy>
+        {tabs.map((t, i) => (
+          <a class="tab" href={t.href} aria-current={i === 0 ? 'true' : undefined}>
+            <span class={t.tone}>{t.ext}</span>{t.label}
+          </a>
+        ))}
+      </nav>
+    )}
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+      <span class="when-dark">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <span class="label">light</span>
+      </span>
+      <span class="when-light">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+        <span class="label">dark</span>
+      </span>
+    </button>
+  </div>
+</header>

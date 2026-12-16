@@ -1,0 +1,87 @@
+---
+import { getContributions, toWeeks } from '../lib/contributions';
+import { profile } from '../data/site';
+
+const data = await getContributions(profile.githubUser);
+const { cells, months } = toWeeks(data.days);
+const total = data.total.toLocaleString('en-US');
+const lastDate = data.days.at(-1)?.date ?? '';
+---
+<section id="github" class="section" style="padding-top:72px;gap:18px" aria-labelledby="github-title">
+  <p class="eyebrow mono">// github.contributions</p>
+  <div class="head-row">
+    <h2 id="github-title" class="h2 mono" style="font-size:clamp(22px,3.2vw,28px)"><span data-total>{total}</span> contributions in the last year</h2>
+    <a class="lnk mono" href={profile.github}>github.com/{profile.githubUser} ↗</a>
+  </div>
+  <a class="graph mono" href={profile.github} data-graph data-user={profile.githubUser} data-last={lastDate}
+     aria-label={`GitHub contribution graph, ${total} contributions in the last year. Opens GitHub.`}>
+    <div class="graph-scroll" data-scroll>
+      <div class="graph-months" aria-hidden="true" data-months>
+        {months.map((m) => <span style={`grid-column:${m.col + 1}/span 3`}>{m.name}</span>)}
+      </div>
+      <div class="graph-cells" aria-hidden="true" data-cells>
+        {cells.map((c) => (c ? <span data-l={c.level} title={c.date}></span> : <span class="e"></span>))}
+      </div>
+    </div>
+    <div class="graph-foot">
+      <span>// synced from GitHub</span>
+      <span class="legend">Less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span>
+    </div>
+  </a>
+</section>
+
+<script is:inline>
+  // Refresh the graph in the visitor's browser when a newer day is available.
+  // If this request fails, the graph from the last build stays as it is.
+  (function () {
+    var el = document.querySelector('[data-graph]');
+    if (!el) return;
+    // On narrow screens, start scrolled to the most recent weeks.
+    var sc = el.querySelector('[data-scroll]');
+    var toEnd = function () { sc.scrollLeft = sc.scrollWidth; };
+    toEnd();
+    if (!window.fetch) return;
+    var names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    fetch('https://github-contributions-api.jogruber.de/v4/' + encodeURIComponent(el.dataset.user) + '?y=last')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !Array.isArray(d.contributions) || d.contributions.length < 300) return;
+        var days = d.contributions.filter(function (c) {
+          return /^\d{4}-\d{2}-\d{2}$/.test(c.date) && c.level >= 0 && c.level <= 4;
+        });
+        days.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+        if (!days.length || days[days.length - 1].date <= el.dataset.last) return;
+        var lead = new Date(days[0].date + 'T00:00:00Z').getUTCDay();
+        var cells = [];
+        for (var i = 0; i < lead; i++) cells.push(null);
+        cells = cells.concat(days);
+        while (cells.length % 7) cells.push(null);
+        var html = '', months = '', last = -1, lastCol = -9;
+        for (var w = 0; w < cells.length / 7; w++) {
+          var first = null;
+          for (var k = 0; k < 7; k++) {
+            var c = cells[w * 7 + k];
+            if (c && !first) first = c;
+            html += c ? '<span data-l="' + Number(c.level) + '" title="' + c.date + '"></span>' : '<span class="e"></span>';
+          }
+          if (first) {
+            var m = Number(first.date.slice(5, 7)) - 1;
+            if (m !== last) {
+              if (w - lastCol >= 3) { months += '<span style="grid-column:' + (w + 1) + '/span 3">' + names[m] + '</span>'; lastCol = w; }
+              last = m;
+            }
+          }
+        }
+        el.querySelector('[data-cells]').innerHTML = html;
+        el.querySelector('[data-months]').innerHTML = months;
+        toEnd();
+        var total = d.total && Number(d.total.lastYear);
+        if (total > 0) {
+          var t = total.toLocaleString('en-US');
+          document.querySelectorAll('[data-total]').forEach(function (n) { n.textContent = t; });
+          el.setAttribute('aria-label', 'GitHub contribution graph, ' + t + ' contributions in the last year. Opens GitHub.');
+        }
+      })
+      .catch(function () {});
+  })();
+</script>
